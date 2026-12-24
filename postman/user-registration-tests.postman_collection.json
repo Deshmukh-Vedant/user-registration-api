@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "User Registration API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register user - valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+              "",
+              "pm.test(\"Body contains email field\", () => {",
+              "    pm.expect(pm.response.json()).to.have.property(\"email\", \"test@example.com\");",
+              "});",
+              "",
+              "const schema = {",
+              "    type: \"object\",",
+              "    required: [\"message\", \"email\"],",
+              "    properties: {",
+              "        message: { type: \"string\" },",
+              "        email: { type: \"string\" }",
+              "    },",
+              "    additionalProperties: false",
+              "};",
+              "pm.test(\"Response matches JSON schema\", () => pm.response.to.have.jsonSchema(schema));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register user - invalid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"abc\",\n  \"password\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "",
+              "const schema = {",
+              "    type: \"object\",",
+              "    required: [\"status\", \"errors\"],",
+              "    properties: {",
+              "        status: { type: \"integer\" },",
+              "        errors: {",
+              "            type: \"object\",",
+              "            required: [\"email\", \"password\"],",
+              "            properties: {",
+              "                email: { type: \"string\" },",
+              "                password: { type: \"string\" }",
+              "            }",
+              "        }",
+              "    }",
+              "};",
+              "pm.test(\"Error response matches JSON schema\", () => pm.response.to.have.jsonSchema(schema));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
